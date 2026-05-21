@@ -1,0 +1,327 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{tikz}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{geometry}
+\geometry{margin=1in}
+
+% Code highlighting
+\lstset{
+    language=C++,
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{blue},
+    commentstyle=\color{green!60!black},
+    stringstyle=\color{red},
+    numbers=left,
+    numberstyle=\tiny,
+    frame=single,
+    breaklines=true,
+    captionpos=b
+}
+
+% TikZ styles for UML
+\tikzstyle{class}=[rectangle, draw, fill=blue!10, minimum width=2cm, minimum height=1cm]
+\tikzstyle{abstract}=[class, fill=red!10]
+\tikzstyle{interface}=[class, fill=green!10]
+\tikzstyle{inheritance}=[->, thick]
+\tikzstyle{association}=[->, thick, dashed]
+
+\title{E-Commerce System Documentation}
+\author{Generated Documentation}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+\newpage
+
+\section{Introduction}
+
+\subsection{Problem Statement}
+
+The E-Commerce System is designed to simulate a basic online shopping platform where customers can browse products, add them to a shopping cart, create orders, and process payments. The system needs to handle different types of products (physical and digital), manage inventory, and support various payment methods.
+
+The main challenges addressed by this system include:
+\begin{itemize}
+    \item Managing different product types with varying characteristics
+    \item Handling shopping cart operations
+    \item Processing orders and payments
+    \item Maintaining data integrity and encapsulation
+\end{itemize}
+
+\subsection{Objectives}
+
+The primary objectives of this system are:
+\begin{itemize}
+    \item Demonstrate object-oriented programming principles in C++
+    \item Provide a modular and extensible e-commerce framework
+    \item Implement proper inheritance and polymorphism for product management
+    \item Show encapsulation and abstraction in system design
+\end{itemize}
+
+\section{Requirements}
+
+\subsection{Functional Requirements}
+
+\begin{enumerate}
+    \item \textbf{Product Management}: The system shall support creation and display of different product types (physical and digital).
+    \item \textbf{Cart Management}: Users shall be able to add products to a shopping cart with specified quantities.
+    \item \textbf{Order Processing}: The system shall create orders from cart contents and calculate totals.
+    \item \textbf{Payment Processing}: The system shall support multiple payment methods (Mobile Money, PayPal).
+    \item \textbf{Inventory Tracking}: Products shall maintain stock levels and support stock reduction.
+\end{enumerate}
+
+\subsection{Non-Functional Requirements}
+
+\begin{enumerate}
+    \item \textbf{Modularity}: The system shall be designed using object-oriented principles for easy maintenance and extension.
+    \item \textbf{Extensibility}: New product types and payment methods shall be easily added.
+    \item \textbf{Reliability}: Payment processing shall be reliable and provide clear success/failure feedback.
+\end{enumerate}
+
+\section{System Design}
+
+\subsection{Object-Oriented Principles Used}
+
+This system demonstrates several key object-oriented programming principles:
+
+\subsubsection{Inheritance}
+
+Inheritance is used to create a hierarchy of product classes:
+\begin{itemize}
+    \item \texttt{Product} is an abstract base class
+    \item \texttt{PhysicalProduct} and \texttt{DigitalProduct} inherit from \texttt{Product}
+    \item This allows for code reuse and polymorphic behavior
+\end{itemize}
+
+\subsubsection{Polymorphism}
+
+Polymorphism is implemented through:
+\begin{itemize}
+    \item Virtual functions in \texttt{Product::display()}
+    \item Abstract \texttt{Payment::pay()} method with concrete implementations in \texttt{MobileMoney} and \texttt{PayPal}
+    \item Runtime polymorphism allows treating different product types uniformly
+\end{itemize}
+
+\subsubsection{Encapsulation}
+
+Encapsulation is achieved by:
+\begin{itemize}
+    \item Private member variables in all classes
+    \item Public getter methods for accessing private data
+    \item Protected inheritance for derived classes
+\end{itemize}
+
+\subsubsection{Abstraction}
+
+Abstraction is demonstrated through:
+\begin{itemize}
+    \item Abstract base classes (\texttt{Product}, \texttt{Payment})
+    \item Pure virtual functions defining interfaces
+    \item Hiding implementation details from users
+\end{itemize}
+
+\subsection{Class Diagram}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=2cm]
+
+% Product hierarchy
+\node[abstract] (product) {Product};
+\node[class] (physical) [below left of=product] {PhysicalProduct};
+\node[class] (digital) [below right of=product] {DigitalProduct};
+
+% Payment hierarchy
+\node[abstract] (payment) [right=4cm of product] {Payment};
+\node[class] (mobile) [below left of=payment] {MobileMoney};
+\node[class] (paypal) [below right of=payment] {PayPal};
+
+% Other classes
+\node[class] (cart) [below=2cm of physical] {Cart};
+\node[class] (order) [right=2cm of cart] {Order};
+\node[class] (customer) [right=2cm of payment] {Customer};
+
+% Inheritance arrows
+\draw[inheritance] (product) -- (physical);
+\draw[inheritance] (product) -- (digital);
+\draw[inheritance] (payment) -- (mobile);
+\draw[inheritance] (payment) -- (paypal);
+
+% Associations
+\draw[association] (cart) -- (product) node[midway, above] {contains};
+\draw[association] (order) -- (cart) node[midway, above] {created from};
+\draw[association] (order) -- (payment) node[midway, above] {processed by};
+
+\end{tikzpicture}
+\caption{Class Diagram of the E-Commerce System}
+\label{fig:class_diagram}
+\end{figure}
+
+\subsection{Sequence Diagram}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=1.5cm]
+
+% Objects
+\node[rectangle, draw] (main) {Main};
+\node[rectangle, draw, below=of main] (product) {Product};
+\node[rectangle, draw, right=of product] (cart) {Cart};
+\node[rectangle, draw, right=of cart] (order) {Order};
+\node[rectangle, draw, right=of order] (payment) {Payment};
+
+% Lifelines
+\draw[dashed] (main.south) -- ++(0,-3);
+\draw[dashed] (product.south) -- ++(0,-3);
+\draw[dashed] (cart.south) -- ++(0,-3);
+\draw[dashed] (order.south) -- ++(0,-3);
+\draw[dashed] (payment.south) -- ++(0,-3);
+
+% Messages
+\draw[->] (main) -- (product) node[midway, left] {create products};
+\draw[->] (main) -- (cart) node[midway, above] {create cart};
+\draw[->] (main) -- (cart) node[midway, right] {add items};
+\draw[->] (main) -- (order) node[midway, above] {create order};
+\draw[->] (order) -- (cart) node[midway, left] {get items};
+\draw[->] (main) -- (payment) node[midway, above] {process payment};
+\draw[->] (payment) -- (main) node[midway, right] {payment result};
+
+\end{tikzpicture}
+\caption{Sequence Diagram of the Main Flow}
+\label{fig:sequence_diagram}
+\end{figure}
+
+\section{Implementation}
+
+\subsection{Core Classes}
+
+\subsubsection{Product Class}
+
+The \texttt{Product} class serves as the abstract base class for all products:
+
+\lstinputlisting[caption=Product.h]{include/Product.h}
+
+Key features:
+\begin{itemize}
+    \item Abstract class with pure virtual \texttt{display()} method
+    \item Protected member variables for inheritance
+    \item Stock management functionality
+\end{itemize}
+
+\subsubsection{PhysicalProduct and DigitalProduct Classes}
+
+These classes inherit from \texttt{Product} and implement the \texttt{display()} method:
+
+\lstinputlisting[caption=PhysicalProduct.h]{include/PhysicalProduct.h}
+
+\lstinputlisting[caption=DigitalProduct.h]{include/DigitalProduct.h}
+
+\subsubsection{Cart Class}
+
+The \texttt{Cart} class manages shopping cart operations:
+
+\lstinputlisting[caption=Cart.h]{include/Cart.h}
+
+Features:
+\begin{itemize}
+    \item Uses \texttt{std::shared\_ptr} for memory management
+    \item Calculates total price
+    \item Provides access to cart items
+\end{itemize}
+
+\subsubsection{Order Class}
+
+The \texttt{Order} class represents customer orders:
+
+\lstinputlisting[caption=Order.h]{include/Order.h}
+
+\subsubsection{Payment Classes}
+
+The payment system uses polymorphism:
+
+\lstinputlisting[caption=Payment.h]{include/Payment.h}
+
+\subsubsection{Customer Class}
+
+Basic customer information management:
+
+\lstinputlisting[caption=Customer.h]{include/Customer.h}
+
+\subsection{Main Application}
+
+The main application demonstrates the system functionality:
+
+\lstinputlisting[caption=main.cpp]{main.cpp}
+
+\section{Usage}
+
+\subsection{Compilation and Execution}
+
+To compile and run the application:
+
+\begin{verbatim}
+make
+./main
+\end{verbatim}
+
+\subsection{Sample Output}
+
+The application produces the following sample output:
+
+\begin{verbatim}
+========== E-Commerce System Demo ==========
+
+1. Creating Products...
+Products created:
+[PHYSICAL] Laptop - $75000
+[PHYSICAL] Gaming Mouse - $5000
+[DIGITAL] C++ Programming Guide - $2000
+[DIGITAL] Data Structures Course - $3500
+
+2. Creating Shopping Cart...
+Adding items to cart:
+  - 1x Laptop
+  - 2x Gaming Mouse
+  - 3x C++ Programming Guide
+
+3. Cart Total: Ksh. 95000
+
+4. Creating Order...
+
+ORDER SUMMARY
+Laptop x1
+Gaming Mouse x2
+C++ Programming Guide x3
+TOTAL: 95000
+
+5. Processing Payment...
+Paid via Mobile Money: 95000
+
+✓ Order completed successfully!
+
+========== Demo Complete ==========
+\end{verbatim}
+
+\section{Conclusion}
+
+This E-Commerce System demonstrates the effective use of object-oriented programming principles in C++. The modular design allows for easy extension with new product types and payment methods. The use of inheritance, polymorphism, encapsulation, and abstraction provides a robust and maintainable codebase.
+
+Key achievements:
+\begin{itemize}
+    \item Successful implementation of OOP principles
+    \item Modular and extensible design
+    \item Proper memory management with smart pointers
+    \item Clear separation of concerns
+\end{itemize}
+
+\end{document}
